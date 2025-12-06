@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Konkurs – Głosowanie</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }
+    h1, h2 {
+      text-align: center;
+    }
+    .category {
+      margin-bottom: 50px;
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+    .item {
+      background: white;
+      padding: 15px;
+      width: 300px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+      text-align: center;
+    }
+    button {
+      padding: 10px 20px;
+      border: none;
+      background: #007bff;
+      color: white;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+    button:disabled {
+      background: gray;
+    }
+    video, img {
+      width: 100%;
+      border-radius: 8px;
+    }
+    .results {
+      display: none;
+      font-weight: bold;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Konkurs – Głosowanie</h1>
+
+  <script>
+    let votes = JSON.parse(localStorage.getItem("votes")) || {};
+    let voted = JSON.parse(localStorage.getItem("voted")) || {};
+
+    function vote(cat, id) {
+      if (!votes[cat]) votes[cat] = {};
+      if (voted[cat]) return;
+
+      votes[cat][id] = (votes[cat][id] || 0) + 1;
+      voted[cat] = true;
+
+      localStorage.setItem("votes", JSON.stringify(votes));
+      localStorage.setItem("voted", JSON.stringify(voted));
+
+      showResults(cat);
+    }
+
+    function showResults(cat) {
+      const section = document.getElementById("cat" + cat);
+      const results = section.querySelectorAll(".results");
+      results.forEach(r => r.style.display = "block");
+
+      for (let i=1;i<=4;i++) {
+        const span = document.getElementById(`c${cat}v${i}`);
+        span.innerText = votes[cat]?.[i] || 0;
+      }
+
+      const buttons = section.querySelectorAll("button");
+      buttons.forEach(b => b.disabled = true);
+    }
+
+    window.onload = () => {
+      for (let c=1;c<=10;c++) {
+        if (voted[c]) showResults(c);
+      }
+    }
+  </script>
+
+  <!-- GENERATOR 10 KATEGORII x 4 FILMIKI -->
+  
+  <!-- KATEGORIE START -->
+  
+  <!-- POWTARZAMY BLOK 10 RAZY -->
+  
+  <script>
+    function renderCategories() {
+      let html = "";
+
+      for (let c=1; c<=10; c++) {
+        html += `
+        <div class="category" id="cat${c}">
+          <h2>Kategoria ${c}</h2>
+          <div class="container">
+
+            ${[1,2,3,4].map(i => `
+              <div class="item">
+                <video controls>
+                  <source src="cat${c}_film${i}.mp4" type="video/mp4">
+                </video>
+                <h3>Film ${i}</h3>
+                <p class="results">Głosy: <span id="c${c}v${i}">0</span></p>
+                <button onclick="vote(${c}, ${i})">Głosuj</button>
+              </div>
+            `).join('')}
+
+          </div>
+        </div>`;
+      }
+
+      document.write(html);
+    }
+
+    renderCategories();
+  </script>
+
+</body>
+</html>
